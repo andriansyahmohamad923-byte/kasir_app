@@ -1,0 +1,9 @@
+services:
+  kasir:
+    build: .
+    image: kasir-app-vulnerable:latest
+    container_name: kasir_app_vulnerable
+    ports:
+      - "8080:8080"
+    # Data persist opsional; biarkan ephemeral agar seed selalu fresh.
+    restart: unless-stopped
