@@ -2,3 +2,8 @@
 /data/*.db
 /reports
 Cargo.lock
+
+# Modul tambahan
+node_modules/
+__pycache__/
+*.pyc

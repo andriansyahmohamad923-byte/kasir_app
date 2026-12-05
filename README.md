@@ -194,3 +194,25 @@ memakai pola itu untuk menguji apakah scanner Anda mendeteksinya.
 | Secrets | Ambil dari env var / secret manager, jangan di source |
 | Password | `argon2`/`bcrypt` hashing, bukan plaintext |
 | Session | Token acak ditandatangani + `HttpOnly; Secure; SameSite` |
+
+---
+
+## 🧩 Modul tambahan multi-bahasa (untuk uji SAST + SCA)
+
+Backend Rust saja tidak cukup untuk menguji seluruh kemampuan scanner: **Cargo/crates.io
+bukan package manager yang didukung oleh Checkmarx SCA**, dan ekosistem Rust belum punya
+daftar framework pada tabel dukungan scanner. Karena itu ditambahkan dua modul pendamping
+yang memakai bahasa dengan dukungan penuh (termasuk Exploitable Path):
+
+| Direktori | Bahasa | Manifest SCA | Tujuan |
+|-----------|--------|--------------|--------|
+| `web/` | Node.js (Express) | `web/package.json` (NPM) | Alur data 3 lapis untuk Attack Vector & Best Fix Location |
+| `reporting/` | Python (Flask) | `reporting/requirements.txt` (PIP) | Alur data 3 lapis + deserialisasi tidak aman, debug mode |
+
+Kedua modul memakai dependency versi lawas secara sengaja agar SCA menghasilkan temuan
+CVE, risiko lisensi, dan rekomendasi upgrade.
+
+Peta lengkap kerentanan, alur data berlapis, dan skenario perbandingan scan ada di
+[`SKENARIO-UJI-SAST.md`](SKENARIO-UJI-SAST.md).
+
+> Seluruh modul tambahan ini juga **sengaja rentan**. Jangan dijalankan di jaringan produksi.
