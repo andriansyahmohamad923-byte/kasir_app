@@ -8,6 +8,8 @@ name: Checkmarx One SAST Scan
 #    develop (skenario utama sesuai permintaan)
 # 2. Ada Pull Request ke branch main
 # 3. Dipicu manual dari tab Actions (workflow_dispatch) — cadangan demo
+#
+# Autentikasi: API Key (CX_APIKEY) via Checkmarx AST CLI di Docker.
 # ===================================================================
 on:
   pull_request:
@@ -22,27 +24,40 @@ jobs:
   checkmarx-scan:
     name: Checkmarx One Scan
     runs-on: ubuntu-latest
+    env:
+      CX_APIKEY: ${{ secrets.CX_APIKEY }}
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Run Checkmarx AST Scan
-        uses: checkmarx/ast-github-action@2.3.48
-        with:
-          # Hasil scan CI masuk ke project yang sama dengan demo,
-          # sehingga terlihat juga di dashboard project (kriteria 13)
-          project_name: dhomanhurisindokom/kasir_app
-          base_uri: https://sng.ast.checkmarx.net
-          cx_tenant: ${{ secrets.CX_TENANT }}
-          api_key: ${{ secrets.CX_APIKEY }}
-          global_params: --base-auth-uri https://sng.iam.checkmarx.net
+      # Menjalankan Checkmarx AST CLI (image resmi checkmarx/ast-cli)
+      # untuk scan SAST + SCA ke project yang sama dengan demo,
+      # sehingga terlihat juga di dashboard project (kriteria 13)
+      - name: Run Checkmarx One Scan (SAST + SCA)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/src" \
+            -e CX_APIKEY \
+            checkmarx/ast-cli:latest \
+            scan create \
+              --project-name "dhomanhurisindokom/kasir_app" \
+              --branch "${{ github.head_ref || github.ref_name }}" \
+              -s /src \
+              --scan-types "sast,sca" \
+              --base-uri https://sng.ast.checkmarx.net \
+              --base-auth-uri https://sng.iam.checkmarx.net \
+              --tenant "${{ secrets.CX_TENANT }}" \
+              --agent "GitHub Actions" \
+              --report-format json \
+              --output-name cx_result \
+              --output-path /src
 
-      # Hasil scan (SARIF + ringkasan) disimpan sebagai artifact,
+      # Hasil scan (JSON ringkasan) disimpan sebagai artifact,
       # bisa diunduh dari halaman run Actions untuk bahan capture demo
       - name: Upload scan results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: checkmarx-scan-results
-          path: cx_result_*
+          path: cx_result*.json
           if-no-files-found: ignore
