@@ -10,16 +10,21 @@ const koneksi = mysql.createConnection({
   database: 'kasir'
 });
 
-// SINK: menjalankan perintah SQL.
-// Mendukung dua bentuk pemanggilan:
-//   runQuery(sql, callback)          -> tanpa parameter (jalur lama, masih rentan)
-//   runQuery(sql, params, callback)  -> dengan parameter binding (jalur aman)
-function runQuery(sql, params, callback) {
-  if (typeof params === 'function') {
-    callback = params;
-    params = [];
-  }
+// SINK LAMA: perintah SQL dieksekusi apa adanya — tetap rentan.
+// Dipakai oleh findProductById() dan saveProduct() sebagai pembanding.
+function runQuery(sql, callback) {
+  koneksi.query(sql, function (err, rows) {
+    if (err) {
+      callback(err, null);
+      return;
+    }
+    callback(null, rows);
+  });
+}
 
+// JALUR AMAN: nilai dikirim terpisah sebagai parameter sehingga tidak pernah
+// ditafsirkan sebagai perintah SQL.
+function runParamQuery(sql, params, callback) {
   koneksi.query(sql, params, function (err, rows) {
     if (err) {
       callback(err, null);
@@ -38,5 +43,6 @@ function authenticate(username, password, callback) {
 
 module.exports = {
   runQuery: runQuery,
+  runParamQuery: runParamQuery,
   authenticate: authenticate
 };

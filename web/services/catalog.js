@@ -35,7 +35,7 @@ function buildSearchQuery(keyword, urutan) {
 
 function searchProducts(keyword, urutan, callback) {
   const kueri = buildSearchQuery(keyword, urutan);
-  mysqlClient.runQuery(kueri.sql, kueri.params, callback);
+  mysqlClient.runParamQuery(kueri.sql, kueri.params, callback);
 }
 
 function findProductById(id, callback) {
