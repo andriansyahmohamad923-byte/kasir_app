@@ -35,7 +35,7 @@ jobs:
       # sehingga terlihat juga di dashboard project (kriteria 13)
       - name: Run Checkmarx One Scan (SAST + SCA)
         run: |
-          docker run --rm \
+          docker run --rm --user root \
             -v "${{ github.workspace }}:/src" \
             -e CX_APIKEY \
             checkmarx/ast-cli:latest \
