@@ -216,3 +216,5 @@ Peta lengkap kerentanan, alur data berlapis, dan skenario perbandingan scan ada 
 [`SKENARIO-UJI-SAST.md`](SKENARIO-UJI-SAST.md).
 
 > Seluruh modul tambahan ini juga **sengaja rentan**. Jangan dijalankan di jaringan produksi.
+
+// Demo CI/CD: perubahan kecil dari branch feature untuk memicu scan Checkmarx saat Pull Request ke develop.
