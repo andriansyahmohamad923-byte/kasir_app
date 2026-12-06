@@ -34,8 +34,7 @@ jobs:
           project_name: dhomanhurisindokom/kasir_app
           base_uri: https://sng.ast.checkmarx.net
           cx_tenant: ${{ secrets.CX_TENANT }}
-          cx_client_id: ${{ secrets.CX_CLIENT_ID }}
-          cx_client_secret: ${{ secrets.CX_CLIENT_SECRET }}
+          api_key: ${{ secrets.CX_APIKEY }}
           global_params: --base-auth-uri https://sng.iam.checkmarx.net
 
       # Hasil scan (SARIF + ringkasan) disimpan sebagai artifact,
