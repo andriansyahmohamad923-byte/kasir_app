@@ -1,0 +1,49 @@
+name: Checkmarx One SAST Scan
+
+# ===================================================================
+# Demo CI/CD Checkmarx One — repo kasir_app (Kriteria 12)
+#
+# Scan otomatis jalan saat:
+# 1. Ada Pull Request / merge request dari branch feature/* ke branch
+#    develop (skenario utama sesuai permintaan)
+# 2. Ada Pull Request ke branch main
+# 3. Dipicu manual dari tab Actions (workflow_dispatch) — cadangan demo
+# ===================================================================
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checkmarx-scan:
+    name: Checkmarx One Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Run Checkmarx AST Scan
+        uses: checkmarx/ast-github-action@2.3.48
+        with:
+          # Hasil scan CI masuk ke project yang sama dengan demo,
+          # sehingga terlihat juga di dashboard project (kriteria 13)
+          project_name: dhomanhurisindokom/kasir_app
+          base_uri: https://sng.ast.checkmarx.net
+          cx_tenant: ${{ secrets.CX_TENANT }}
+          cx_client_id: ${{ secrets.CX_CLIENT_ID }}
+          cx_client_secret: ${{ secrets.CX_CLIENT_SECRET }}
+          global_params: --base-auth-uri https://sng.iam.checkmarx.net
+
+      # Hasil scan (SARIF + ringkasan) disimpan sebagai artifact,
+      # bisa diunduh dari halaman run Actions untuk bahan capture demo
+      - name: Upload scan results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkmarx-scan-results
+          path: cx_result_*
+          if-no-files-found: ignore
