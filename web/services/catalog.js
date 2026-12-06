@@ -1,6 +1,11 @@
 // Lapisan service katalog.
 // Fungsi buildSearchQuery() di file ini adalah titik perbaikan paling efektif
 // (Best Fix Location) karena SEMUA query pencarian dirakit di sini.
+//
+// [DIPERBAIKI] buildSearchQuery() kini memakai parameter binding + allowlist
+// kolom ORDER BY. Satu perbaikan di sini menutup jalur SQL Injection dari
+// parameter `q` maupun `sort`. Jalur lain (findProductById, saveProduct) sengaja
+// dibiarkan rentan sebagai pembanding.
 
 const _ = require('lodash');
 const mysqlClient = require('../db/mysqlClient');
@@ -13,19 +18,24 @@ function normalizeKeyword(keyword) {
   return _.trim(String(keyword));
 }
 
-// HOP 2: perakitan SQL dengan konkatenasi string — akar masalah sesungguhnya
+// Kolom yang boleh dipakai pada ORDER BY — ORDER BY tidak dapat diparameterisasi,
+// sehingga nilainya harus dibatasi lewat allowlist.
+const KOLOM_URUT_DIIZINKAN = ['nama', 'harga', 'kode', 'id'];
+
+// HOP 2: perakitan SQL memakai placeholder, nilai dikirim terpisah sebagai parameter
 function buildSearchQuery(keyword, urutan) {
   const bersih = normalizeKeyword(keyword);
-  const kolomUrut = urutan || 'nama';
+  const kolomUrut = KOLOM_URUT_DIIZINKAN.indexOf(urutan) !== -1 ? urutan : 'nama';
 
-  // [VULN: SQL INJECTION] input pengguna disisipkan langsung ke string SQL
-  return "SELECT id, nama, harga FROM produk WHERE nama LIKE '%" + bersih +
-    "%' OR kode = '" + bersih + "' ORDER BY " + kolomUrut;
+  return {
+    sql: 'SELECT id, nama, harga FROM produk WHERE nama LIKE ? OR kode = ? ORDER BY ' + kolomUrut,
+    params: ['%' + bersih + '%', bersih]
+  };
 }
 
 function searchProducts(keyword, urutan, callback) {
-  const sql = buildSearchQuery(keyword, urutan);
-  mysqlClient.runQuery(sql, callback);     // mengalir ke SINK
+  const kueri = buildSearchQuery(keyword, urutan);
+  mysqlClient.runQuery(kueri.sql, kueri.params, callback);
 }
 
 function findProductById(id, callback) {

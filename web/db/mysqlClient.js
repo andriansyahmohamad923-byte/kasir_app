@@ -10,9 +10,17 @@ const koneksi = mysql.createConnection({
   database: 'kasir'
 });
 
-// SINK: perintah SQL dieksekusi apa adanya
-function runQuery(sql, callback) {
-  koneksi.query(sql, function (err, rows) {
+// SINK: menjalankan perintah SQL.
+// Mendukung dua bentuk pemanggilan:
+//   runQuery(sql, callback)          -> tanpa parameter (jalur lama, masih rentan)
+//   runQuery(sql, params, callback)  -> dengan parameter binding (jalur aman)
+function runQuery(sql, params, callback) {
+  if (typeof params === 'function') {
+    callback = params;
+    params = [];
+  }
+
+  koneksi.query(sql, params, function (err, rows) {
     if (err) {
       callback(err, null);
       return;
