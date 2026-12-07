@@ -40,7 +40,7 @@ jobs:
             -e CX_APIKEY \
             checkmarx/ast-cli:latest \
             scan create \
-              --project-name "dhomanhurisindokom/kasir_app" \
+              --project-name "dhomanhurisisindokom/kasir_app" \
               --branch "${{ github.head_ref || github.ref_name }}" \
               -s /src \
               --scan-types "sast,sca" \
