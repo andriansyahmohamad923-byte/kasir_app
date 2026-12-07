@@ -39,9 +39,10 @@ function searchProducts(keyword, urutan, callback) {
 }
 
 function findProductById(id, callback) {
-  // [VULN: SQL INJECTION] jalur kedua yang memakai pola perakitan yang sama
-  const sql = 'SELECT * FROM produk WHERE id = ' + id;
-  mysqlClient.runQuery(sql, callback);
+  // [DIPERBAIKI] id kini dikirim sebagai parameter terpisah (parameter binding),
+  // bukan dirangkai ke string SQL — menutup jalur SQL Injection di endpoint detail produk.
+  const sql = 'SELECT * FROM produk WHERE id = ?';
+  mysqlClient.runParamQuery(sql, [id], callback);
 }
 
 function saveProduct(payload, callback) {
